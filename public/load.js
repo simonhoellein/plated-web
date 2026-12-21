@@ -1,7 +1,7 @@
 // Getting a recipe into the viewer and preparing what the card renderer needs. No DOM here,
 // so the tests can run it in Node.
 
-import { normalizeRecipe, DEFAULT_CATEGORIES, recipeFileName } from './vendor/plated/shared/model.js';
+import { normalizeRecipe, DEFAULT_CATEGORIES, recipeFileName, recipeTitle, safeFileName } from './vendor/plated/shared/model.js';
 import { DEFAULT_STYLE, normalizeStyle, CARD_LANGUAGES } from './vendor/plated/shared/style.js';
 import { CARD_PAPERS } from './vendor/plated/shared/paper.js';
 
@@ -76,4 +76,10 @@ export function cardInput({ recipe, category }, paper, lang) {
 
 export function downloadName(recipe) {
   return recipeFileName(recipe);
+}
+
+// Browsers suggest the page title as the name of a PDF saved from the print dialog, so the
+// viewer sets the title to this while printing.
+export function pdfName(recipe, fallback) {
+  return safeFileName(recipeTitle(recipe), fallback);
 }

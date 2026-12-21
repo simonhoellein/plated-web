@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { readRecipeText, recipeFileText, cardInput, viewerStyle, LoadError, MAX_FILE } from '../public/load.js';
+import { readRecipeText, recipeFileText, cardInput, viewerStyle, pdfName, LoadError, MAX_FILE } from '../public/load.js';
 import { pickLanguage, translator, KEYS } from '../public/i18n.js';
 import { encodeShare, decodeShare } from '../public/vendor/plated/shared/share.js';
 
@@ -56,6 +56,11 @@ test('viewerStyle keeps the default style and ignores unknown papers and languag
   assert.equal(style.paper, 'A5');
   assert.equal(style.cardLanguage, 'de');
   assert.equal(style.font, 'Absans');
+});
+
+test('the PDF is named after the recipe title, without characters file systems reject', () => {
+  assert.equal(pdfName({ title: ' Kürbissuppe: scharf / mild ' }, 'Untitled'), 'Kürbissuppe- scharf - mild');
+  assert.equal(pdfName({ title: '' }, 'Untitled'), 'Untitled');
 });
 
 test('pickLanguage takes the first German or English browser language', () => {
