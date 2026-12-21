@@ -4,8 +4,8 @@ A stateless web page that shows [plated](https://github.com/simonhoellein/plated
 
 - **Recipe mode**: a responsive reading view for phones and desktops.
 - **Print mode**: the actual plated cards in A4, A5 or A6, using the default plated card style. Print them or save them as PDF from the browser.
-- **Open file**: open or drop a `.plated.json` file. The file never leaves the browser.
-- **Copy link / Download**: pass the recipe on, or save it as a `.plated.json` file to import into plated.
+- **Open file**: open or drop a `.plated.json` file. The file never leaves the browser. Files from plated's **Export as plated file** show their category name and colour, even for custom categories.
+- **Copy link / Download**: pass the recipe on, or save it as a `.plated.json` file to import into plated. The download includes the category name and colour, so plated keeps the category on import.
 
 ## How links work
 

@@ -7,3 +7,13 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "./public"
 not_found_handling = "none"
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+
+# Required by `wrangler preview` for PR staging deployments; previews use the top-level settings
+[previews]
