@@ -25,3 +25,21 @@ jobs:
       - run: npm test
       - name: Vendored plated files match plated.json
         run: npm run check
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t plated-web:ci .
+      - name: Serve the viewer with the security headers
+        run: |
+          docker run -d --name viewer -p 8080:8080 plated-web:ci
+          for i in $(seq 20); do curl -fs -o /dev/null http://127.0.0.1:8080/ && break; sleep 0.5; done
+          for path in / /viewer.js /vendor/fonts/fonts.css; do
+            headers=$(curl -fsSI "http://127.0.0.1:8080$path")
+            echo "$headers" | grep -qi "^content-security-policy: default-src 'self'" || { echo "no CSP on $path"; exit 1; }
+            echo "$headers" | grep -qi '^referrer-policy: no-referrer' || { echo "no Referrer-Policy on $path"; exit 1; }
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/_headers)" = 404
