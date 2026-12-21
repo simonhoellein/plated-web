@@ -7,7 +7,7 @@ import { recipeTitle } from './vendor/plated/shared/model.js';
 import { renderSheets } from './vendor/plated/renderer/lib/render.js';
 import { pageSize } from './vendor/plated/shared/paper.js';
 import { pickLanguage, translator } from './i18n.js';
-import { readRecipeText, cardInput, downloadName, LoadError, PAPERS, MAX_FILE } from './load.js';
+import { readRecipeText, recipeFileText, cardInput, downloadName, LoadError, PAPERS, MAX_FILE } from './load.js';
 import { buildRecipeView } from './recipe-view.js';
 
 const lang = pickLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
@@ -139,7 +139,7 @@ async function openFile(file) {
 
 function download() {
   if (!state.data) return;
-  const blob = new Blob([`${JSON.stringify(state.data.recipe, null, 2)}\n`], { type: 'application/json' });
+  const blob = new Blob([recipeFileText(state.data)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = downloadName(state.data.recipe);

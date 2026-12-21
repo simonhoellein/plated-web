@@ -18,8 +18,18 @@ export class LoadError extends Error {
   }
 }
 
-// The text of a .plated.json file -> { recipe, category }. A file carries only the category id,
-// so the name and colour come from plated's default categories when the id is one of them.
+const isColor = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+
+// The category name and colour a file brings along (plated's "Export as plated file"), or null.
+function fileCategory(info) {
+  if (!info || typeof info !== 'object') return null;
+  const name = String(info.name ?? '').slice(0, 60).trim();
+  return name ? { name, color: isColor(info.color) ? info.color.toLowerCase() : '' } : null;
+}
+
+// The text of a .plated.json file -> { recipe, category }. Exported files carry the category
+// name and colour in categoryInfo; files from a library only have the id, so the name and colour
+// come from plated's default categories when the id is one of them.
 export function readRecipeText(text, name = '') {
   if (text.length > MAX_FILE) throw new LoadError('error.tooLarge');
   let raw;
@@ -33,7 +43,16 @@ export function readRecipeText(text, name = '') {
   }
   const recipe = normalizeRecipe(raw);
   const known = DEFAULT_CATEGORIES.find((c) => c.id === recipe.category);
-  return { recipe, category: known ? { name: known.name, color: known.color } : null };
+  return { recipe, category: fileCategory(raw.categoryInfo) || (known ? { name: known.name, color: known.color } : null) };
+}
+
+// The text of the downloaded .plated.json file, in the format of plated's export: the recipe plus
+// categoryInfo, so importing it into plated keeps the category.
+export function recipeFileText({ recipe, category }) {
+  const out = normalizeRecipe(recipe);
+  const info = fileCategory(category);
+  if (info) out.categoryInfo = info;
+  return `${JSON.stringify(out, null, 2)}\n`;
 }
 
 // The default plated style with the chosen paper and the card language of the reader.
