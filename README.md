@@ -53,9 +53,11 @@ The viewer is plain static files, so any static host works. Serve them with the 
 
 ```sh
 docker run -d -p 8080:8080 ghcr.io/simonhoellein/plated-web:main
+# or from Docker Hub
+docker run -d -p 8080:8080 simonhoellein/plated-web:main
 ```
 
-The image is built from the `Dockerfile` (unprivileged nginx on port 8080) by the `Docker` workflow on every push to `main` and for `v*` tags. Put it behind a reverse proxy that terminates TLS: browsers only allow the clipboard (Copy link) on HTTPS and `localhost`.
+The image is built from the `Dockerfile` (unprivileged nginx on port 8080) by the `Docker` workflow on every push to `main` and for `v*` tags. It goes to GHCR and, when the repository variable `DOCKER_USER` and the secret `DOCKER_KEY` (a Docker Hub access token with read & write access) are set, to Docker Hub. Put it behind a reverse proxy that terminates TLS: browsers only allow the clipboard (Copy link) on HTTPS and `localhost`.
 
 To build locally:
 
