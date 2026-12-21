@@ -7,7 +7,7 @@ import { recipeTitle } from './vendor/plated/shared/model.js';
 import { renderSheets } from './vendor/plated/renderer/lib/render.js';
 import { pageSize } from './vendor/plated/shared/paper.js';
 import { pickLanguage, translator } from './i18n.js';
-import { readRecipeText, recipeFileText, cardInput, downloadName, LoadError, PAPERS, MAX_FILE } from './load.js';
+import { readRecipeText, recipeFileText, cardInput, downloadName, pdfName, LoadError, PAPERS, MAX_FILE } from './load.js';
 import { buildRecipeView } from './recipe-view.js';
 
 const lang = pickLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
@@ -147,6 +147,18 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// Exports what is on screen (the cards or the reading view) through the browser's print dialog.
+// A PDF made in JavaScript could not embed the fonts under this CSP and would only hold images.
+function exportPdf() {
+  if (!state.data) return;
+  const title = document.title;
+  document.title = pdfName(state.data.recipe, t('untitled'));
+  window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
+  toast(t('pdf.hint'));
+  // Lets the toast paint before print() blocks the page.
+  setTimeout(() => window.print(), 50);
+}
+
 async function copyLink() {
   try {
     await navigator.clipboard.writeText(location.href);
@@ -195,6 +207,7 @@ function init() {
     render();
   });
   $('btn-print').addEventListener('click', () => window.print());
+  $('btn-pdf').addEventListener('click', exportPdf);
   $('btn-download').addEventListener('click', download);
   $('btn-copy').addEventListener('click', copyLink);
   for (const input of document.querySelectorAll('.file-input')) {
