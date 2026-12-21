@@ -1,0 +1,9 @@
+# Cloudflare Workers with static assets: `npx wrangler deploy`. No Worker script, only the files
+# in public/; public/_headers sets the security headers.
+# For Cloudflare Pages instead: `npx wrangler pages deploy public --project-name plated-web`.
+name = "plated-web"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+not_found_handling = "none"

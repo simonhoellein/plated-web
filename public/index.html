@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#131317">
+  <meta name="description" content="View and print recipes shared from plated">
+  <title>plated</title>
+  <link rel="icon" type="image/svg+xml" href="vendor/plated/assets/mark.svg">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/plated/renderer/card.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="module" src="viewer.js"></script>
+</head>
+<body data-view="empty">
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5a2 2 0 0 1 2-2h12v14h-12a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2h12v-4"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="17" rx="1.5"/><path d="M8.5 7.5h7M8.5 10.5h4"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><rect x="3.5" y="8.5" width="17" height="8" rx="2"/><path d="M7 13.5h10v7H7z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.5 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.7-1.6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3.5h-7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-9z"/><path d="M13.5 3.5v6h6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <a class="brand" href="./" aria-label="plated"><img src="vendor/plated/assets/logo-on-dark.svg" alt="plated" height="22"></a>
+    <div class="modes needs-recipe" role="group" data-i18n-label="mode.label" hidden>
+      <button type="button" data-mode="recipe" aria-pressed="true"><svg class="ico"><use href="#i-book"/></svg><span data-i18n="mode.recipe"></span></button>
+      <button type="button" data-mode="print" aria-pressed="false"><svg class="ico"><use href="#i-cards"/></svg><span data-i18n="mode.print"></span></button>
+    </div>
+    <div class="spacer"></div>
+    <label class="paper print-only" hidden><span data-i18n="paper"></span><select id="paper"></select></label>
+    <button type="button" id="btn-print" class="primary print-only" hidden><svg class="ico"><use href="#i-print"/></svg><span data-i18n="print"></span></button>
+    <button type="button" id="btn-copy" class="ghost needs-recipe" data-i18n-title="copyLink" hidden><svg class="ico"><use href="#i-link"/></svg><span class="wide" data-i18n="copyLink"></span></button>
+    <button type="button" id="btn-download" class="ghost needs-recipe" data-i18n-title="download" hidden><svg class="ico"><use href="#i-download"/></svg><span class="wide" data-i18n="download"></span></button>
+    <label class="button ghost" data-i18n-title="open"><svg class="ico"><use href="#i-file"/></svg><span class="wide" data-i18n="open"></span><input type="file" class="file-input" accept=".json,application/json" hidden></label>
+  </header>
+
+  <main>
+    <section id="empty" class="notice">
+      <img src="vendor/plated/assets/mark.svg" alt="" width="56" height="60">
+      <h1 data-i18n="empty.title"></h1>
+      <p data-i18n="empty.text"></p>
+      <label class="button primary"><svg class="ico"><use href="#i-file"/></svg><span data-i18n="open"></span><input type="file" class="file-input" accept=".json,application/json" hidden></label>
+      <p class="hint" data-i18n="empty.privacy"></p>
+      <p class="hint"><a href="https://github.com/simonhoellein/plated" rel="noopener" data-i18n="empty.app"></a></p>
+    </section>
+
+    <section id="error" class="notice" hidden>
+      <svg class="ico big warn"><use href="#i-alert"/></svg>
+      <h1 data-i18n="error.title"></h1>
+      <p id="error-text"></p>
+      <label class="button"><svg class="ico"><use href="#i-file"/></svg><span data-i18n="open"></span><input type="file" class="file-input" accept=".json,application/json" hidden></label>
+    </section>
+
+    <div id="recipe-view" hidden></div>
+
+    <section id="print-view" hidden>
+      <p class="hint print-hint" data-i18n="print.hint"></p>
+      <div id="sheets"></div>
+    </section>
+  </main>
+
+  <div id="measure" class="measure-host" aria-hidden="true"></div>
+  <div id="drop" class="drop" hidden><span data-i18n="drop"></span></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

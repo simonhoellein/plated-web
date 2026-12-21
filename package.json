@@ -1,0 +1,27 @@
+{
+  "name": "plated-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web viewer for plated recipes: read them on any device or print them as cards",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Simon Hoellein",
+    "email": "simonhoellein@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/simonhoellein/plated-web",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simonhoellein/plated-web.git"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test \"test/*.test.js\"",
+    "sync": "node scripts/sync-plated.js",
+    "check": "node scripts/sync-plated.js --check"
+  },
+  "devDependencies": {
+    "@fontsource/absans": "^5.2.1",
+    "@fontsource/inter": "^5.3.2"
+  }
+}

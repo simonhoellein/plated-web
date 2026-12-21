@@ -1,0 +1,551 @@
+/* Interface of the viewer. Same dark neutrals and mint accent as the plated app, see
+   docs/visual-guidelines.md in the plated repository. The cards themselves are styled by
+   vendor/plated/renderer/card.css. */
+
+:root {
+  --gray-950: #0e0e12;
+  --gray-900: #131317;
+  --gray-850: #18181d;
+  --gray-800: #1f1f25;
+  --gray-750: #27272e;
+  --gray-700: #2e2e36;
+  --gray-650: #3a3a44;
+  --gray-300: #a1a1ae;
+  --gray-100: #ececf1;
+  --mint-300: #8ff2d6;
+  --mint-400: #3dd6b0;
+  --ink-900: #06201a;
+  --yellow-300: #ffcf70;
+  --blue-300: #8fc1ff;
+  --orange-400: #f08a4f;
+
+  --ui-canvas: var(--gray-950);
+  --ui-bg: var(--gray-900);
+  --ui-panel: var(--gray-850);
+  --ui-hover: var(--gray-750);
+  --ui-border: var(--gray-700);
+  --ui-border-strong: var(--gray-650);
+  --ui-text: var(--gray-100);
+  --ui-muted: var(--gray-300);
+  --ui-accent: var(--mint-400);
+  --ui-on-accent: var(--ink-900);
+  --ui-focus: var(--mint-300);
+  --ui-warn: var(--yellow-300);
+
+  --r-heading: var(--blue-300);
+  --r-mark: var(--orange-400);
+  --radius: 8px;
+  --font-ui: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--ui-canvas);
+  color: var(--ui-text);
+  font: 400 15px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sprite {
+  display: none;
+}
+
+.ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ico.big {
+  width: 44px;
+  height: 44px;
+}
+
+.ico.warn {
+  color: var(--ui-warn);
+}
+
+a {
+  color: var(--ui-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+}
+
+.brand {
+  display: flex;
+  margin-right: 8px;
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 22px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+button,
+.button,
+select {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--radius);
+  background: var(--ui-panel);
+  color: var(--ui-text);
+  font: 500 14px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover,
+select:hover {
+  background: var(--ui-hover);
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.primary {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+.primary:hover {
+  background: var(--mint-300);
+}
+
+.button:focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.modes {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--ui-border);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--ui-canvas);
+}
+
+.modes button {
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+}
+
+.modes button[aria-pressed='true'] {
+  background: var(--ui-hover);
+  color: var(--ui-text);
+}
+
+.paper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+
+.paper select {
+  padding-right: 8px;
+}
+
+@media (max-width: 640px) {
+  .bar .wide {
+    display: none;
+  }
+
+  .bar {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .bar .ghost {
+    padding: 0 8px;
+  }
+
+  .modes button {
+    padding: 0 9px;
+  }
+
+  .brand {
+    margin-right: 2px;
+  }
+
+  .brand img {
+    height: 18px;
+  }
+}
+
+/* Empty and error states */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 34rem;
+  margin: 12vh auto 0;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.notice h1 {
+  margin: 14px 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.notice p {
+  margin: 0 0 14px;
+  color: var(--ui-muted);
+}
+
+.notice .button {
+  margin-bottom: 18px;
+}
+
+.hint {
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+
+/* Recipe mode */
+.recipe {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.r-head {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.r-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--tag-bg, var(--ui-hover));
+  color: var(--tag-fg, var(--ui-text));
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.r-title {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+
+.r-meta {
+  margin: 10px 0 0;
+  color: var(--r-heading);
+  font-weight: 600;
+}
+
+.r-meta .dot {
+  padding: 0 0.5em;
+  opacity: 0.6;
+}
+
+.r-stages {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.r-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius);
+  background: var(--ui-panel);
+}
+
+.r-stages.many .r-stage::before {
+  content: counter(stage) '.';
+  counter-increment: stage;
+  color: var(--r-mark);
+  font-weight: 700;
+}
+
+.r-stage .v {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.r-stage .v.mode {
+  font-weight: 600;
+}
+
+.r-stage svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--r-heading);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.r-stage .note {
+  color: var(--ui-muted);
+}
+
+.r-body {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) 2fr;
+  gap: 8px 48px;
+}
+
+@media (max-width: 760px) {
+  .r-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recipe h2 {
+  margin: 28px 0 10px;
+  color: var(--r-heading);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.recipe h3 {
+  margin: 18px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dotted var(--ui-border-strong);
+  color: var(--r-heading);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.r-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.r-table td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--ui-border);
+  vertical-align: top;
+}
+
+.r-table .amt {
+  /* Same width in every group; longer amounts still widen it, as nowrap keeps them whole. */
+  width: 5em;
+  padding-right: 16px;
+  color: var(--r-mark);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.r-bullets {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.r-bullets li {
+  padding: 3px 0;
+}
+
+.r-bullets li::marker {
+  color: var(--r-mark);
+}
+
+.r-steplist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r-steplist li {
+  position: relative;
+  padding: 0 0 14px 2.2em;
+  white-space: pre-line;
+}
+
+.r-steplist li::before {
+  content: attr(data-n);
+  position: absolute;
+  left: 0;
+  color: var(--r-mark);
+  font-weight: 700;
+}
+
+.r-notes {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.r-notes p {
+  margin: 0 0 12px;
+  white-space: pre-line;
+}
+
+/* Print mode: the real cards, shrunk to the window on screen */
+#print-view {
+  padding: 16px 16px 48px;
+}
+
+.print-hint {
+  max-width: 40rem;
+  margin: 0 auto 16px;
+  text-align: center;
+}
+
+#sheets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+#sheets > .sheet {
+  zoom: var(--zoom, 1);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+}
+
+.measure-host {
+  position: absolute;
+  top: 0;
+  left: -20000px;
+  visibility: hidden;
+}
+
+/* Drag and drop, toast */
+.drop {
+  position: fixed;
+  inset: 12px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--ui-accent);
+  border-radius: 16px;
+  background: rgb(14 14 18 / 85%);
+  color: var(--ui-accent);
+  font-size: 20px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 60;
+  padding: 10px 16px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--radius);
+  background: var(--ui-panel);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+  transform: translateX(-50%);
+}
+
+/* Paper: print mode prints the cards at their real size, recipe mode a plain black-on-white page. */
+@media print {
+  :root {
+    --ui-text: #000;
+    --ui-muted: #444;
+    --ui-border: #ccc;
+    --ui-border-strong: #999;
+    --ui-panel: #fff;
+    --r-heading: #156082;
+    --r-mark: #c55a1c;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .bar,
+  .toast,
+  .drop,
+  .print-hint {
+    display: none !important;
+  }
+
+  #print-view {
+    padding: 0;
+  }
+
+  #sheets {
+    display: block;
+  }
+
+  #sheets > .sheet {
+    zoom: 1;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  #sheets > .sheet:last-child {
+    break-after: auto;
+  }
+
+  .recipe {
+    padding: 0;
+  }
+}
