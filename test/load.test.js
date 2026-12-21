@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { readRecipeText, recipeFileText, cardInput, viewerStyle, LoadError, MAX_FILE } from '../public/load.js';
 import { pickLanguage, translator, KEYS } from '../public/i18n.js';
+import { encodeShare, decodeShare } from '../public/vendor/plated/shared/share.js';
 
 const recipe = { title: 'Apfelkuchen', category: 'desserts', ingredients: { groups: [{ items: [{ amount: '200', unit: 'g', name: 'Butter' }] }] } };
 
@@ -20,6 +21,13 @@ test('a file with categoryInfo opens with that category, and downloads keep it',
   assert.deepEqual(readRecipeText(recipeFileText(data)), data);
   assert.deepEqual(readRecipeText(JSON.stringify({ ...recipe, categoryInfo: { name: '' } })).category, { name: 'Desserts', color: '#b94d7e' });
   assert.equal('categoryInfo' in JSON.parse(recipeFileText({ recipe: data.recipe, category: null })), false);
+});
+
+test('a recipe from a share link downloads with its category name and colour', async () => {
+  const shared = await decodeShare(await encodeShare({ ...recipe, category: 'suppe' }, { name: 'Suppen', color: '#123456' }));
+  const file = JSON.parse(recipeFileText(shared));
+  assert.equal(file.category, 'suppe');
+  assert.deepEqual(file.categoryInfo, { name: 'Suppen', color: '#123456' });
 });
 
 test('files that are not recipes are refused with a message key', () => {
