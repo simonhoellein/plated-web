@@ -1,0 +1,107 @@
+# Keeps plated.json on the latest plated release. Pins it, copies the vendored files with
+# npm run sync and opens a pull request. Runs when plated publishes a release (plated's
+# "Notify plated-web" workflow sends a repository_dispatch), once a day in case that ping got
+# lost, and by hand. Drafts and pre-releases never count as latest.
+# Pull requests opened with GITHUB_TOKEN start no workflows, so this one starts CI on the branch
+# itself. It needs "Allow GitHub Actions to create and approve pull requests" in
+# Settings → Actions → General.
+name: Update plated
+
+on:
+  repository_dispatch:
+    types: [plated-release]
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-plated
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The tag in the dispatch payload is only logged: the API answer decides, so a late or
+      # repeated ping can never pin an older release.
+      - name: Find the latest plated release
+        id: latest
+        env:
+          SENT_TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          [ -n "$SENT_TAG" ] && echo "plated announced $SENT_TAG"
+          repo="$(node -p "require('./plated.json').repo")"
+          current="$(node -p "require('./plated.json').ref")"
+          tag="$(gh api "repos/$repo/releases/latest" --jq .tag_name)"
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected release tag '$tag'"
+            exit 1
+          fi
+          branch="update-plated/$tag"
+          open="$(gh pr list --head "$branch" --state open --json number --jq 'length')"
+          if [ "$tag" = "$current" ]; then
+            echo "plated.json already pins $tag"
+          elif [ "$open" != 0 ]; then
+            echo "A pull request for $tag is already open"
+          else
+            echo "Updating plated from $current to $tag"
+            { echo "update=true"; echo "tag=$tag"; echo "branch=$branch"; echo "repo=$repo"; } >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.latest.outputs.update
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pin the release and copy its files
+        if: steps.latest.outputs.update
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          npm ci --ignore-scripts
+          node -e '
+            const fs = require("node:fs");
+            const pin = JSON.parse(fs.readFileSync("plated.json", "utf8"));
+            pin.ref = process.env.TAG;
+            fs.writeFileSync("plated.json", JSON.stringify(pin, null, 2) + "\n");
+          '
+          npm run sync
+          npm run check
+          npm test
+
+      - name: Open the pull request
+        if: steps.latest.outputs.update
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+          BRANCH: ${{ steps.latest.outputs.branch }}
+          REPO: ${{ steps.latest.outputs.repo }}
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add plated.json public/vendor
+          git commit -m "build: update plated to $TAG"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          url="$(gh pr create --base main --head "$BRANCH" --title "Update plated to $TAG" --body "Pins [plated $TAG](https://github.com/$REPO/releases/tag/$TAG) in plated.json and copies its files into public/vendor/ with npm run sync. Opened by the Update plated workflow.")"
+          echo "Opened $url"
+          gh workflow run ci.yml --ref "$BRANCH"
+          # Older update pull requests are out of date now.
+          gh pr list --state open --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("update-plated/")) | select(.headRefName != env.BRANCH) | .number' |
+            while read -r number; do
+              gh pr close "$number" --delete-branch --comment "Superseded by $url"
+            done
