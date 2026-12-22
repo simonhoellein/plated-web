@@ -210,8 +210,12 @@ function init() {
   $('btn-pdf').addEventListener('click', exportPdf);
   $('btn-download').addEventListener('click', download);
   $('btn-copy').addEventListener('click', copyLink);
+  const actions = $('actions');
+  const closeMenu = () => { if (actions.matches(':popover-open')) actions.hidePopover(); };
+  actions.addEventListener('click', (e) => { if (e.target.closest('button')) closeMenu(); });
   for (const input of document.querySelectorAll('.file-input')) {
     input.addEventListener('change', (e) => {
+      closeMenu();
       openFile(e.target.files[0]);
       e.target.value = '';
     });
