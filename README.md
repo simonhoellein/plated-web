@@ -46,6 +46,8 @@ npm run check                         # fail if public/vendor differs from the p
 
 `npm run sync` also generates `public/vendor/fonts/` from the `@fontsource` packages.
 
+The **Update plated** workflow (`.github/workflows/update-plated.yml`) keeps the pin on the latest plated release. When plated publishes a release, its **Notify plated-web** workflow sends a `repository_dispatch`. The workflow then sets `ref` to the release tag, runs `npm run sync`, `npm run check` and `npm test`, opens a pull request and starts CI on it. It also runs once a day and by hand, closes older update pull requests and ignores drafts and pre-releases. It needs *Allow GitHub Actions to create and approve pull requests* under Settings → Actions → General.
+
 ## Hosting
 
 The viewer is plain static files, so any static host works. Serve them with the security headers from `scripts/headers.js`. `nginx/security-headers.conf` and `public/_headers` contain the same headers, and `npm test` checks that the three match.

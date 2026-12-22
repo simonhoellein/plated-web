@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The Update plated workflow starts CI on its branches this way.
+  workflow_dispatch:
 
 permissions:
   contents: read
