@@ -23,6 +23,7 @@
     <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M13.5 3.5h-7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-9z"/><path d="M13.5 3.5v6h6"/><path d="M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.5 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.7-1.6"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3.5h-7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-9z"/><path d="M13.5 3.5v6h6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/></symbol>
   </svg>
 
@@ -35,10 +36,13 @@
     <div class="spacer"></div>
     <label class="paper print-only" hidden><span data-i18n="paper"></span><select id="paper"></select></label>
     <button type="button" id="btn-print" class="primary print-only" hidden><svg class="ico"><use href="#i-print"/></svg><span data-i18n="print"></span></button>
-    <button type="button" id="btn-pdf" class="ghost needs-recipe" data-i18n-title="pdf.title" hidden><svg class="ico"><use href="#i-pdf"/></svg><span class="wide" data-i18n="pdf"></span></button>
-    <button type="button" id="btn-copy" class="ghost needs-recipe" data-i18n-title="copyLink" hidden><svg class="ico"><use href="#i-link"/></svg><span class="wide" data-i18n="copyLink"></span></button>
-    <button type="button" id="btn-download" class="ghost needs-recipe" data-i18n-title="download" hidden><svg class="ico"><use href="#i-download"/></svg><span class="wide" data-i18n="download"></span></button>
-    <label class="button ghost" data-i18n-title="open"><svg class="ico"><use href="#i-file"/></svg><span class="wide" data-i18n="open"></span><input type="file" class="file-input" accept=".json,application/json" hidden></label>
+    <button type="button" class="ghost more needs-recipe" popovertarget="actions" data-i18n-label="more" data-i18n-title="more" hidden><svg class="ico"><use href="#i-more"/></svg></button>
+    <div id="actions" class="actions" popover>
+      <button type="button" id="btn-pdf" class="ghost needs-recipe" data-i18n-title="pdf.title" hidden><svg class="ico"><use href="#i-pdf"/></svg><span class="wide" data-i18n="pdf"></span><span class="narrow" data-i18n="pdf.title"></span></button>
+      <button type="button" id="btn-copy" class="ghost needs-recipe" data-i18n-title="copyLink" hidden><svg class="ico"><use href="#i-link"/></svg><span data-i18n="copyLink"></span></button>
+      <button type="button" id="btn-download" class="ghost needs-recipe" data-i18n-title="download" hidden><svg class="ico"><use href="#i-download"/></svg><span data-i18n="download"></span></button>
+      <label class="button ghost" data-i18n-title="open"><svg class="ico"><use href="#i-file"/></svg><span data-i18n="open"></span><input type="file" class="file-input" accept=".json,application/json" hidden></label>
+    </div>
   </header>
 
   <main>

@@ -5,6 +5,7 @@ export const LANGUAGES = ['de', 'en'];
 const STRINGS = {
   de: {
     'mode.label': 'Ansicht',
+    'more': 'Mehr',
     'untitled': 'Ohne Titel',
     'mode.recipe': 'Rezept',
     'mode.print': 'Druck',
@@ -31,6 +32,7 @@ const STRINGS = {
   },
   en: {
     'mode.label': 'View',
+    'more': 'More',
     'untitled': 'Untitled',
     'mode.recipe': 'Recipe',
     'mode.print': 'Print',
